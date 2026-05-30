@@ -46,6 +46,31 @@ def create_department(
     return crud.department.create(db, obj_in=department_in)
 
 
+@router.post("/{id}/employees/", response_model=schemas.Employee)
+def create_department_employee(
+    *,
+    db: Session = Depends(deps.get_db),
+    id: int,
+    employee_in: schemas.EmployeeCreateInDepartment,
+) -> Any:
+    department = crud.department.get(db, id=id)
+    if not department:
+        raise HTTPException(status_code=404, detail="Department not found")
+    return crud.employee.create_for_department(db, department_id=id, obj_in=employee_in)
+
+
+@router.get("/{id}/employees", response_model=List[schemas.Employee])
+def read_department_employees(
+    *,
+    db: Session = Depends(deps.get_db),
+    id: int,
+) -> Any:
+    department = crud.department.get(db, id=id)
+    if not department:
+        raise HTTPException(status_code=404, detail="Department not found")
+    return crud.department.get_employees(db, department_id=id)
+
+
 @router.get("/{id}", response_model=schemas.DepartmentTree)
 def read_department(
     *,
