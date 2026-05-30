@@ -1,4 +1,6 @@
 from typing import Any, Dict, List, Optional
+
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.crud.base import CRUDBase
@@ -43,6 +45,26 @@ class CRUDDepartment(CRUDBase[Department, DepartmentCreate, DepartmentUpdate]):
             .order_by(Department.created_at, Department.name)
             .all()
         )
+
+    def get_employee_counts(self, db: Session) -> List[Dict[str, Any]]:
+        results = (
+            db.query(
+                Department.id.label("department_id"),
+                Department.name.label("department_name"),
+                func.count(Employee.id).label("employee_count"),
+            )
+            .outerjoin(Employee, Department.id == Employee.department_id)
+            .group_by(Department.id, Department.name)
+            .all()
+        )
+        return [
+            {
+                "department_id": row.department_id,
+                "department_name": row.department_name,
+                "employee_count": row.employee_count,
+            }
+            for row in results
+        ]
 
     def is_descendant(self, db: Session, *, department_id: int, possible_descendant_id: int) -> bool:
         current = self.get(db, id=possible_descendant_id)
