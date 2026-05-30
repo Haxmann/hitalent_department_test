@@ -25,6 +25,13 @@ def _validate_unique_name(
             detail="Department with this name already exists in the same parent department.",
         )
 
+@router.get("/employees/count", response_model=List[schemas.DepartmentEmployeeCount])
+def read_department_employee_counts(
+    db: Session = Depends(deps.get_db),
+) -> Any:
+    return crud.department.get_employee_counts(db)
+
+
 @router.get("/", response_model=List[schemas.Department])
 def read_departments(
     db: Session = Depends(deps.get_db),
@@ -161,12 +168,3 @@ def delete_department(
         db, department=department, reassign_to_department_id=reassign_to_department_id
     )
     return Response(status_code=status.HTTP_204_NO_CONTENT)
-
-
-@router.get("/employees/count", response_model=List[schemas.DepartmentEmployeeCount])
-def read_department_employee_counts(
-    db: Session = Depends(deps.get_db),
-) -> Any:
-    return crud.department.get_employee_counts(db)
-
-
